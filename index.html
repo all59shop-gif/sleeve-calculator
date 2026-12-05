@@ -113,6 +113,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--navy);outline-offse
 
 <style>
 .tbl h3{margin:22px 0 8px;font-size:16px;text-align:left}
+#specbox summary{display:none}
+.embed #specbox summary{display:flex;justify-content:center;align-items:center;min-height:48px;border:1.5px solid var(--line);border-radius:12px;font-weight:800;cursor:pointer;list-style:none;margin-bottom:14px}
+.embed #specbox summary::-webkit-details-marker{display:none}
+.embed #specbox[open] summary{margin-bottom:18px}
+.embed .navy,.embed .tbl .eye,.embed .tbl .h2{display:none}
+.embed .sec{padding:26px 16px}
 .tbl h3:first-of-type{margin-top:0}
 table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;border-top:2px solid var(--ink)}
 th{background:var(--soft);font-weight:700;padding:10px 4px;border-bottom:1px solid var(--line)}
@@ -126,7 +132,7 @@ tr.hit td{background:#eef4ff;color:var(--blue);font-weight:800}
 <section class="sec tbl">
   <span class="eye">SPEC</span>
   <h2 class="h2">전체 <b>규격표</b></h2>
-  <div id="tables"></div>
+  <details id="specbox" open><summary>전체 규격표 보기</summary><div id="tables"></div></details>
   <p class="memo">· 옵션 선택 시 <b>내경 사이즈(mm)</b>를 선택해 주세요.<br>· 경심(나일론·카본) 기준의 일반적인 규격이며, 줄 종류나 코팅에 따라 미세한 차이가 있어 한 치수 여유 있게 고르시길 권장합니다.</p>
 </section>
 
@@ -220,6 +226,8 @@ let saved=null;try{saved=localStorage.getItem('allegu-ho');}catch(e){}
 ho.value=saved||'20';render();
 // 다른 페이지에 iframe으로 넣었을 때: 흰 배경 + 높이를 부모 페이지에 알려 자동 맞춤
 if(window.self!==window.top){
+  document.documentElement.classList.add('embed');
+  $('specbox').removeAttribute('open');
   document.body.style.background='#fff';
   const send=()=>{try{parent.postMessage({allegu:'height',h:document.querySelector('.page').offsetHeight},'*');}catch(e){}};
   const ro=new ResizeObserver(send);ro.observe(document.querySelector('.page'));
