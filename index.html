@@ -218,6 +218,13 @@ $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 ho.addEventListener('input',render);
 let saved=null;try{saved=localStorage.getItem('allegu-ho');}catch(e){}
 ho.value=saved||'20';render();
+// 다른 페이지에 iframe으로 넣었을 때: 흰 배경 + 높이를 부모 페이지에 알려 자동 맞춤
+if(window.self!==window.top){
+  document.body.style.background='#fff';
+  const send=()=>{try{parent.postMessage({allegu:'height',h:document.documentElement.scrollHeight},'*');}catch(e){}};
+  const ro=new ResizeObserver(send);ro.observe(document.body);
+  window.addEventListener('load',send);send();
+}
 }
 </script>
 </body>
