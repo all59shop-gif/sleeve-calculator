@@ -221,8 +221,8 @@ ho.value=saved||'20';render();
 // 다른 페이지에 iframe으로 넣었을 때: 흰 배경 + 높이를 부모 페이지에 알려 자동 맞춤
 if(window.self!==window.top){
   document.body.style.background='#fff';
-  const send=()=>{try{parent.postMessage({allegu:'height',h:document.documentElement.scrollHeight},'*');}catch(e){}};
-  const ro=new ResizeObserver(send);ro.observe(document.body);
+  const send=()=>{try{parent.postMessage({allegu:'height',h:document.querySelector('.page').offsetHeight},'*');}catch(e){}};
+  const ro=new ResizeObserver(send);ro.observe(document.querySelector('.page'));
   window.addEventListener('load',send);send();
 }
 }
