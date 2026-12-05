@@ -1,166 +1,201 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>올어구 - 외슬리브 사이즈 자동 계산기</title>
-    <style>
-        * { box-sizing: border-box; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif; }
-        body { background-color: #f4f6f9; margin: 0; padding: 20px 15px; display: flex; justify-content: center; }
-        .container { width: 100%; max-width: 440px; background: #ffffff; border-radius: 16px; padding: 24px 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
-        .header { text-align: center; margin-bottom: 20px; }
-        .badge { display: inline-block; background: #e8f3ff; color: #0066cc; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; margin-bottom: 8px; }
-        h1 { font-size: 21px; color: #111; margin: 0 0 6px 0; letter-spacing: -0.5px; }
-        .sub-text { font-size: 13px; color: #666; margin: 0; }
-        
-        .input-group { margin-bottom: 20px; }
-        .input-wrapper { position: relative; display: flex; align-items: center; }
-        input[type="number"] {
-            width: 100%; padding: 15px 50px 15px 18px; font-size: 20px; font-weight: 700;
-            border: 2px solid #0066cc; border-radius: 12px; outline: none; color: #111;
-            transition: border-color 0.2s;
-        }
-        input[type="number"]::placeholder { font-size: 15px; font-weight: 400; color: #aaa; }
-        .unit { position: absolute; right: 18px; font-size: 18px; font-weight: 700; color: #333; }
-        
-        .quick-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-        .quick-btn {
-            background: #f1f3f5; border: none; border-radius: 8px; padding: 6px 11px;
-            font-size: 13px; font-weight: 600; color: #495057; cursor: pointer;
-        }
-        .quick-btn:active { background: #dee2e6; }
-
-        .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-        .result-card {
-            background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 12px; padding: 16px 12px;
-            text-align: center; transition: all 0.2s;
-        }
-        .result-card.active-1 { background: #f0f7ff; border-color: #b8daff; }
-        .result-card.active-2 { background: #fff8f0; border-color: #ffe0b2; }
-        .card-title { font-size: 13px; font-weight: 700; color: #495057; margin-bottom: 4px; }
-        .card-desc { font-size: 11px; color: #868e96; margin-bottom: 12px; }
-        .size-main { font-size: 26px; font-weight: 800; color: #0066cc; margin-bottom: 4px; }
-        .result-card.active-2 .size-main { color: #e65100; }
-        .size-sub { font-size: 12px; color: #555; font-weight: 500; }
-        .limit-info { font-size: 11px; color: #777; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #ddd; }
-
-        .notice { font-size: 11.5px; color: #888; line-height: 1.5; background: #fafafa; padding: 12px; border-radius: 8px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>올어구 외슬리브 계산기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* VOICE 올어구 상세페이지와 같은 톤: 깔끔, 중앙 정렬, 스펙 중심
+   IDEA 상세페이지의 한 섹션처럼 보이는 계산기
+   PICTURE 결과 카드 + 슬리브 단면도
+   COLOUR 흰 바탕, 연회청 섹션, 블루 포인트, 네이비 띠
+   TYPE Pretendard 굵은 제목, LAYOUT 480px 한 열 */
+:root{color-scheme:light;--ink:#111418;--sub:#5d6470;--blue:#1d6fe0;--navy:#13284a;--soft:#f2f5f9;--line:#e3e7ee;--orange:#e5631a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#e9edf2;color:var(--ink);font:16px/1.55 'Pretendard',-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.page{max-width:480px;margin:0 auto;background:#fff}
+.sec{padding:36px 20px;text-align:center}
+.eye{display:block;color:var(--blue);font-size:13px;font-weight:700;letter-spacing:.08em;margin-bottom:6px}
+.h2{margin:0 0 20px;font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.3}
+.h2 b{color:var(--blue)}
+</style>
 </head>
 <body>
+<div class="page">
 
-<div class="container">
-    <div class="header">
-        <span class="badge">100% 국내생산 · 두께 0.3T 기준</span>
-        <h1>외슬리브 사이즈 찾기</h1>
-        <p class="sub-text">사용하실 낚싯줄(경심) 호수를 입력하세요</p>
+<style>
+.hero{padding-top:32px}
+.pill{display:inline-block;background:var(--navy);color:#fff;font-size:13px;font-weight:700;padding:5px 14px;border-radius:999px}
+.hero h1{margin:14px 0 10px;font-size:32px;line-height:1.2;font-weight:900;letter-spacing:-.04em}
+.hero h1 b{color:var(--blue)}
+.hero p{margin:0;color:var(--sub);font-size:15px}
+.tags{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:16px}
+.tags span{font-size:13px;font-weight:700;padding:6px 12px;border-radius:8px;border:1.5px solid var(--ink)}
+.tags span:first-child{background:var(--blue);border-color:var(--blue);color:#fff}
+</style>
+<section class="sec hero">
+  <span class="pill">MADE IN KOREA · 두께 0.3T</span>
+  <h1>외슬리브 사이즈<br><b>자동 계산기</b></h1>
+  <p>낚싯줄(경심) 호수만 입력하면<br>1가닥·2가닥 기준 내경을 알려드립니다</p>
+  <div class="tags"><span>국내생산</span><span>내경 0.6–2.6mm</span><span>11개 규격</span></div>
+</section>
+
+<style>
+.inp{background:var(--soft)}
+.field{position:relative;max-width:360px;margin:0 auto}
+.field input{width:100%;height:64px;padding:0 56px 0 20px;font:800 26px 'Pretendard',sans-serif;color:var(--ink);background:#fff;border:2px solid var(--blue);border-radius:14px;outline:none;text-align:center}
+.field input::placeholder{font-size:16px;font-weight:500;color:#9aa1ab}
+.field em{position:absolute;right:20px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:800;font-size:20px}
+.chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-width:360px;margin:12px auto 0}
+.chips button{height:44px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;font:700 14px 'Pretendard',sans-serif;cursor:pointer}
+.chips button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+button:focus-visible,a:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+@media(max-width:360px){.chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section class="sec inp">
+  <span class="eye">STEP 1</span>
+  <h2 class="h2">사용하실 <b>낚싯줄 호수</b></h2>
+  <div class="field">
+    <input type="number" id="lineInput" placeholder="예: 20, 30, 50" min="1" max="200" inputmode="decimal" aria-label="낚싯줄 호수">
+    <em>호</em>
+  </div>
+  <div class="chips" id="chips"></div>
+</section>
+
+<style>
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.card{background:var(--soft);border:1.5px solid transparent;border-radius:16px;padding:18px 10px 14px;transition:border-color .2s,background .2s}
+.card h3{margin:0;font-size:16px;font-weight:800}
+.card small{display:block;font-size:13px;color:var(--sub)}
+.card svg{width:70px;height:70px;display:block;margin:10px auto 6px}
+.size{font-size:30px;font-weight:900;letter-spacing:-.03em;line-height:1.1;white-space:nowrap}
+.out{font-size:13px;color:var(--sub);margin-top:2px}
+.lim{display:inline-block;font-size:13px;font-weight:700;margin-top:10px;padding:4px 10px;border-radius:999px;background:#fff;color:var(--sub)}
+.tube{fill:#fff;stroke:#c3cad4;stroke-width:5}.ln{fill:#c3cad4}
+.c1.on{background:#eef4ff;border-color:#b9d1fb}.c1.on .size{color:var(--blue)}.c1.on .tube{stroke:var(--blue)}.c1.on .ln{fill:var(--blue);opacity:.5}
+.c2.on{background:#fff4ec;border-color:#f8cfb4}.c2.on .size{color:var(--orange)}.c2.on .tube{stroke:var(--orange)}.c2.on .ln{fill:var(--orange);opacity:.5}
+</style>
+<section class="sec">
+  <span class="eye">RESULT</span>
+  <h2 class="h2">추천 <b>슬리브 내경</b></h2>
+  <div class="res">
+    <div class="card c1" id="card1">
+      <h3>1가닥 통과</h3><small>외줄 연결 · 스토퍼</small>
+      <svg viewBox="0 0 80 80" aria-hidden="true"><circle class="tube" cx="40" cy="40" r="30"/><circle class="ln" cx="40" cy="40" r="14"/></svg>
+      <div class="size" id="res1">-</div>
+      <div class="out" id="outer1">내경 기준 선택</div>
+      <span class="lim" id="limit1">호수를 입력하세요</span>
     </div>
-
-    <div class="input-group">
-        <div class="input-wrapper">
-            <input type="number" id="lineInput" placeholder="예: 20, 30, 50..." min="1" max="200" inputmode="decimal" oninput="calculateSleeve()">
-            <span class="unit">호</span>
-        </div>
-        <div class="quick-btns">
-            <button class="quick-btn" onclick="setLine(10)">10호</button>
-            <button class="quick-btn" onclick="setLine(20)">20호</button>
-            <button class="quick-btn" onclick="setLine(30)">30호</button>
-            <button class="quick-btn" onclick="setLine(40)">40호</button>
-            <button class="quick-btn" onclick="setLine(50)">50호</button>
-            <button class="quick-btn" onclick="setLine(60)">60호</button>
-        </div>
+    <div class="card c2" id="card2">
+      <h3>2가닥 통과</h3><small>고리(루프) · 도래 결속</small>
+      <svg viewBox="0 0 80 80" aria-hidden="true"><circle class="tube" cx="40" cy="40" r="30"/><circle class="ln" cx="40" cy="28" r="11"/><circle class="ln" cx="40" cy="52" r="11"/></svg>
+      <div class="size" id="res2">-</div>
+      <div class="out" id="outer2">내경 기준 선택</div>
+      <span class="lim" id="limit2">호수를 입력하세요</span>
     </div>
+  </div>
+</section>
 
-    <div class="result-grid">
-        <div class="result-card" id="card1">
-            <div class="card-title">1가닥 통과 시</div>
-            <div class="card-desc">외줄 연결 / 스토퍼용</div>
-            <div class="size-main" id="res1">-</div>
-            <div class="size-sub" id="outer1">내경 기준 선택</div>
-            <div class="limit-info" id="limit1">호수 입력 대기중</div>
-        </div>
+<style>
+.tbl{padding-top:8px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;border-top:2px solid var(--ink)}
+th{background:var(--soft);font-weight:700;padding:10px 4px;border-bottom:1px solid var(--line)}
+td{padding:10px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+td:first-child{font-weight:700}
+tr.hit td{background:#eef4ff;color:var(--blue);font-weight:800}
+.memo{margin:16px 0 0;text-align:left;font-size:13px;color:var(--sub);background:var(--soft);border-radius:12px;padding:14px 16px;line-height:1.7}
+.memo b{color:var(--ink)}
+</style>
+<section class="sec tbl">
+  <span class="eye">SPEC</span>
+  <h2 class="h2">전체 <b>규격표</b></h2>
+  <table>
+    <thead><tr><th>내경</th><th>외경</th><th>1가닥 최대</th><th>2가닥 최대</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="memo">· 옵션 선택 시 <b>내경 사이즈(mm)</b>를 선택해 주세요.<br>· 경심(나일론·카본) 기준이며, 코팅이나 브랜드별 미세 오차가 있어 한 치수 여유 있게 고르시길 권장합니다.</p>
+</section>
 
-        <div class="result-card" id="card2">
-            <div class="card-title">2가닥 통과 시</div>
-            <div class="card-desc">고리(루프) / 도래 결속</div>
-            <div class="size-main" id="res2">-</div>
-            <div class="size-sub" id="outer2">내경 기준 선택</div>
-            <div class="limit-info" id="limit2">호수 입력 대기중</div>
-        </div>
-    </div>
+<style>
+.navy{background:var(--navy);color:#fff;padding:32px 20px 28px;text-align:center}
+.navy .eye{color:#7fb0ff}
+.navy h2{margin:0 0 18px;font-size:22px;font-weight:800;letter-spacing:-.03em}
+.buy{display:flex;align-items:center;justify-content:center;height:54px;border-radius:12px;background:var(--blue);color:#fff;text-decoration:none;font-weight:800;font-size:17px}
+.info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+.info div{background:rgba(255,255,255,.08);border-radius:12px;padding:12px 8px;text-align:center}
+.info small{display:block;font-size:13px;color:#b8c3d6}
+.info b{font-size:15px;white-space:nowrap}
+.info a{color:#fff;text-decoration:none}
+.copy{margin:18px 0 0;font-size:13px;color:#8fa0bb}
+</style>
+<section class="navy">
+  <span class="eye">ALL59 올어구</span>
+  <h2>국내에서 만든 외슬리브,<br>호수 맞춰 바로 구매하세요</h2>
+  <a class="buy" href="https://smartstore.naver.com/all59shop" target="_blank" rel="noopener">스마트스토어에서 구매하기</a>
+  <div class="info">
+    <div><small>문의 및 상담</small><b><a href="tel:010-4421-5959">010-4421-5959</a></b></div>
+    <div><small>오프라인 매장</small><b>부산 강서구 대저로</b></div>
+  </div>
+  <p class="copy">부산 강서구 대저로221번나길 22-24 · 매장 앞 무료 주차</p>
+</section>
 
-    <div class="notice">
-        • 옵션 선택 시 <strong>내경 사이즈(mm)</strong>를 선택해 주세요.<br>
-        • 본 결과는 경심(나일론/카본) 기준이며, 줄의 코팅이나 브랜드별 미세 오차에 따라 한 치수 여유 있게 선택하시는 것을 권장합니다.
-    </div>
 </div>
 
 <script>
-    const sleeveData = [
-        { inner: "0.6mm", outer: "1.2mm", max1: 14, max2: 4 },
-        { inner: "0.8mm", outer: "1.4mm", max1: 20, max2: 7 },
-        { inner: "1.0mm", outer: "1.6mm", max1: 30, max2: 8 },
-        { inner: "1.2mm", outer: "1.8mm", max1: 40, max2: 12 },
-        { inner: "1.4mm", outer: "2.0mm", max1: 60, max2: 16 },
-        { inner: "1.6mm", outer: "2.2mm", max1: 80, max2: 20 },
-        { inner: "1.8mm", outer: "2.4mm", max1: 100, max2: 26 },
-        { inner: "2.0mm", outer: "2.6mm", max1: 120, max2: 30 },
-        { inner: "2.2mm", outer: "2.8mm", max1: 150, max2: 40 },
-        { inner: "2.4mm", outer: "3.0mm", max1: 180, max2: 50 },
-        { inner: "2.6mm", outer: "3.2mm", max1: 200, max2: 60 }
-    ];
+{
+const sleeveData=[
+  {inner:"0.6mm",outer:"1.2mm",max1:14,max2:4},
+  {inner:"0.8mm",outer:"1.4mm",max1:20,max2:7},
+  {inner:"1.0mm",outer:"1.6mm",max1:30,max2:8},
+  {inner:"1.2mm",outer:"1.8mm",max1:40,max2:12},
+  {inner:"1.4mm",outer:"2.0mm",max1:60,max2:16},
+  {inner:"1.6mm",outer:"2.2mm",max1:80,max2:20},
+  {inner:"1.8mm",outer:"2.4mm",max1:100,max2:26},
+  {inner:"2.0mm",outer:"2.6mm",max1:120,max2:30},
+  {inner:"2.2mm",outer:"2.8mm",max1:150,max2:40},
+  {inner:"2.4mm",outer:"3.0mm",max1:180,max2:50},
+  {inner:"2.6mm",outer:"3.2mm",max1:200,max2:60}
+];
+const $=id=>document.getElementById(id);
+const input=$('lineInput');
+$('chips').innerHTML=[10,20,30,40,50,60].map(v=>`<button type="button" data-v="${v}">${v}호</button>`).join('');
+$('rows').innerHTML=sleeveData.map((d,i)=>`<tr data-i="${i}"><td>${d.inner}</td><td>${d.outer}</td><td>${d.max1}호</td><td>${d.max2}호</td></tr>`).join('');
 
-    function setLine(val) {
-        document.getElementById('lineInput').value = val;
-        calculateSleeve();
+function setCard(n,m,key,overOut,overLim){
+  $('card'+n).classList.add('on');
+  if(m){
+    $('res'+n).textContent=m.inner;
+    $('outer'+n).textContent='외경 '+m.outer;
+    $('limit'+n).textContent='경심 '+m[key]+'호까지';
+  }else{
+    $('res'+n).textContent='2.8mm 이상';
+    $('outer'+n).textContent=overOut;
+    $('limit'+n).textContent=overLim;
+  }
+}
+function calc(){
+  const val=parseFloat(input.value);
+  document.querySelectorAll('.chips button').forEach(b=>b.classList.toggle('on',+b.dataset.v===val));
+  document.querySelectorAll('#rows tr').forEach(r=>r.classList.remove('hit'));
+  if(!val||val<=0){
+    for(const n of [1,2]){
+      $('res'+n).textContent='-';$('outer'+n).textContent='내경 기준 선택';$('limit'+n).textContent='호수를 입력하세요';
+      $('card'+n).classList.remove('on');
     }
-
-    function calculateSleeve() {
-        const val = parseFloat(document.getElementById('lineInput').value);
-        const card1 = document.getElementById('card1');
-        const card2 = document.getElementById('card2');
-
-        if (!val || val <= 0) {
-            document.getElementById('res1').innerText = "-";
-            document.getElementById('outer1').innerText = "내경 기준 선택";
-            document.getElementById('limit1').innerText = "호수 입력 대기중";
-            document.getElementById('res2').innerText = "-";
-            document.getElementById('outer2').innerText = "내경 기준 선택";
-            document.getElementById('limit2').innerText = "호수 입력 대기중";
-            card1.classList.remove('active-1');
-            card2.classList.remove('active-2');
-            return;
-        }
-
-        // 1가닥 계산
-        const match1 = sleeveData.find(item => val <= item.max1);
-        if (match1) {
-            document.getElementById('res1').innerText = match1.inner;
-            document.getElementById('outer1').innerText = `외경 ${match1.outer}`;
-            document.getElementById('limit1').innerText = `경심 ${match1.max1}호까지 가능`;
-            card1.classList.add('active-1');
-        } else {
-            document.getElementById('res1').innerText = "2.8mm 이상";
-            document.getElementById('outer1').innerText = "특대 사이즈 필요";
-            document.getElementById('limit1').innerText = "200호 초과 규격";
-            card1.classList.add('active-1');
-        }
-
-        // 2가닥 계산
-        const match2 = sleeveData.find(item => val <= item.max2);
-        if (match2) {
-            document.getElementById('res2').innerText = match2.inner;
-            document.getElementById('outer2').innerText = `외경 ${match2.outer}`;
-            document.getElementById('limit2').innerText = `경심 ${match2.max2}호까지 가능`;
-            card2.classList.add('active-2');
-        } else {
-            document.getElementById('res2').innerText = "2.8mm 이상";
-            document.getElementById('outer2').innerText = "별도 문의 필요";
-            document.getElementById('limit2').innerText = "60호 초과 (2가닥)";
-            card2.classList.add('active-2');
-        }
-    }
+    return;
+  }
+  const m1=sleeveData.find(d=>val<=d.max1);
+  const m2=sleeveData.find(d=>val<=d.max2);
+  setCard(1,m1,'max1','특대 사이즈 필요','200호 초과 규격');
+  setCard(2,m2,'max2','별도 문의 필요','60호 초과 (2가닥)');
+  for(const m of [m1,m2]) if(m) document.querySelector(`#rows tr[data-i="${sleeveData.indexOf(m)}"]`).classList.add('hit');
+}
+input.addEventListener('input',calc);
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;input.value=b.dataset.v;calc();});
+input.value=30;calc();
+}
 </script>
-
 </body>
 </html>
