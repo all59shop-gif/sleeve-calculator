@@ -119,6 +119,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--navy);outline-offse
 .embed #specbox[open] summary{margin-bottom:18px}
 .embed .navy,.embed .tbl .eye,.embed .tbl .h2{display:none}
 .embed .sec{padding:26px 16px}
+.embed .page{max-width:none}
+@media(min-width:640px){.embed .res{grid-template-columns:repeat(3,minmax(0,1fr))}.embed .card{grid-template-columns:minmax(0,1fr);text-align:center;justify-items:center}.embed .card svg{grid-row:auto}.embed .btns{grid-template-columns:repeat(3,minmax(0,1fr))}.embed .spec{max-width:520px;margin-inline:auto}}
 .tbl h3:first-of-type{margin-top:0}
 table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;border-top:2px solid var(--ink)}
 th{background:var(--soft);font-weight:700;padding:10px 4px;border-bottom:1px solid var(--line)}
